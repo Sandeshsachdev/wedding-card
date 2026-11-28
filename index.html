@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090608" />
+  <title>Saira Weds Hassan — Royal Digital Wedding Invitation</title>
+  <meta
+    name="description"
+    content="You are cordially invited to celebrate the royal union of Saira & Hassan. Cut the ribbon to unveil Mehndi, Sehrabandi, Baraat & Walima celebrations."
+  />
+
+  <!-- Open Graph / WhatsApp Link Preview -->
+  <meta property="og:title" content="Saira Weds Hassan — Royal Wedding Invitation" />
+  <meta property="og:description" content="Swipe to cut the ribbon & unveil our Mehndi, Sehrabandi, Baraat & Walima celebrations." />
+  <meta property="og:type" content="website" />
+
+  <!-- Luxury Editorial, Script & Arabic Calligraphy Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Ambient Royal Desktop Background Aura -->
+  <div class="ambient-studio-bg" aria-hidden="true">
+    <div class="studio-glow studio-glow-1"></div>
+    <div class="studio-glow studio-glow-2"></div>
+    <div class="studio-filigree-watermark">S &amp; H</div>
+  </div>
+
+  <!-- Desktop Showcase Side Info (Hidden on mobile for pure edge-to-edge card flow) -->
+  <aside class="desktop-showcase-meta" aria-label="Invitation navigation">
+    <div class="brand-badge">
+      <span class="badge-dot"></span>
+      <span>Aurelia Royal Invites</span>
+    </div>
+    <h1 class="showcase-title">Saira <em>&amp;</em> Hassan</h1>
+    <p class="showcase-subtitle">Burgundy · Burnished Gold · Obsidian Collection</p>
+    <div class="desktop-quick-links" id="desktop-quick-links"></div>
+    <p class="desktop-hint">Swipe, scroll, or use ↑ ↓ arrow keys inside the invitation</p>
+  </aside>
+
+  <!-- Main Portrait Card Stage -->
+  <main id="card-stage" class="card-stage">
+    <!-- Continuous Falling Rose Petals & Gold Leaf Layer -->
+    <canvas id="petals-canvas" class="petals-canvas" aria-hidden="true"></canvas>
+
+    <!-- PRE-REVEAL CEREMONY: ROYAL DOORS + CUT THE RIBBON -->
+    <section id="ribbon-overlay" class="ribbon-overlay" aria-label="Cut the ribbon to open invitation">
+      <div class="doors-perspective">
+        <div class="palace-door door-left">
+          <div class="door-image"></div>
+          <div class="door-gold-seam"></div>
+        </div>
+        <div class="palace-door door-right">
+          <div class="door-image"></div>
+          <div class="door-gold-seam"></div>
+        </div>
+      </div>
+
+      <div class="ribbon-vignette"></div>
+
+      <header class="ribbon-header">
+        <div class="royal-crest-mini">
+          <svg viewBox="0 0 80 80" class="crest-ring-svg" aria-hidden="true">
+            <circle cx="40" cy="40" r="35" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" stroke-dasharray="3 3" />
+            <polygon points="40,6 45,14 35,14" fill="#D4AF37" />
+            <polygon points="40,74 45,66 35,66" fill="#D4AF37" />
+          </svg>
+          <span class="crest-initials">S&amp;H</span>
+        </div>
+        <p class="ribbon-eyebrow" id="ribbon-eyebrow">A Royal Union Awaits</p>
+        <h2 class="ribbon-title" id="ribbon-title">Cut the Ribbon</h2>
+      </header>
+
+      <!-- Interactive Silk Ribbon & Golden Scissors Track -->
+      <div id="ribbon-zone" class="ribbon-zone" role="button" tabindex="0" aria-label="Swipe or tap scissors to cut the ribbon">
+        <canvas id="cut-line-canvas" class="cut-line-canvas"></canvas>
+
+        <div id="ribbon-left" class="silk-ribbon ribbon-left">
+          <div class="ribbon-gold-edge top"></div>
+          <div class="ribbon-sheen"></div>
+          <div class="ribbon-gold-edge bottom"></div>
+        </div>
+
+        <div id="ribbon-right" class="silk-ribbon ribbon-right">
+          <div class="ribbon-gold-edge top"></div>
+          <div class="ribbon-sheen"></div>
+          <div class="ribbon-gold-edge bottom"></div>
+        </div>
+
+        <!-- Sculpted Velvet & Gold Center Knot -->
+        <div id="ribbon-bow" class="ribbon-bow" aria-hidden="true">
+          <div class="bow-loop bow-loop-l"></div>
+          <div class="bow-loop bow-loop-r"></div>
+          <div class="bow-tail bow-tail-l"></div>
+          <div class="bow-tail bow-tail-r"></div>
+          <div class="bow-knot">
+            <span>SH</span>
+          </div>
+        </div>
+
+        <!-- Shimmering Cut Guideline -->
+        <div class="cut-guide-line" aria-hidden="true"></div>
+
+        <!-- Custom Animated Gold Scissors Icon -->
+        <button id="scissors-handle" class="scissors-handle" type="button" aria-label="Golden scissors — swipe across or tap to cut ribbon">
+          <span class="scissors-pulse"></span>
+          <svg viewBox="0 0 64 64" class="scissors-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFF0B8" />
+                <stop offset="45%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#8C6214" />
+              </linearGradient>
+            </defs>
+            <!-- Top Blade + Loop -->
+            <g class="scissor-blade-top">
+              <path d="M18 22 L56 31 L20 27 Z" fill="url(#goldGrad)" stroke="#FFF4CE" stroke-width="0.6" />
+              <circle cx="14" cy="20" r="7.5" fill="none" stroke="url(#goldGrad)" stroke-width="3.2" />
+            </g>
+            <!-- Bottom Blade + Loop -->
+            <g class="scissor-blade-bottom">
+              <path d="M18 42 L56 33 L20 37 Z" fill="url(#goldGrad)" stroke="#FFF4CE" stroke-width="0.6" />
+              <circle cx="14" cy="44" r="7.5" fill="none" stroke="url(#goldGrad)" stroke-width="3.2" />
+            </g>
+            <!-- Pivot Jewel -->
+            <circle cx="28" cy="32" r="2.6" fill="#5C0A1E" stroke="#FFF0B8" stroke-width="1.1" />
+          </svg>
+        </button>
+      </div>
+
+      <footer class="ribbon-footer">
+        <div class="swipe-gesture-hint">
+          <span class="swipe-arrow-track">✂ ⟶ ⟶ ⟶</span>
+          <span id="ribbon-instruction">Swipe scissors across the silk ribbon to unveil</span>
+        </div>
+        <button id="tap-cut-btn" class="tap-cut-btn" type="button">
+          Or tap here to cut &amp; enter
+        </button>
+      </footer>
+    </section>
+
+    <!-- RIGHT-EDGE FACETED PROGRESS RAIL -->
+    <nav id="progress-rail" class="progress-rail" aria-label="Invitation cards progress"></nav>
+
+    <!-- MAIN SWIPEABLE / SCROLLABLE CARD DECK -->
+    <div id="card-deck" class="card-deck" tabindex="0">
+      <!-- CARD 1: ANIMATED COUPLE HERO + LIVE CALLIGRAPHY -->
+      <section class="invite-card card-hero" id="card-hero" data-card-index="0" data-label="Saira &amp; Hassan">
+        <div class="hero-media-layer">
+          <div class="hero-couple-rig">
+            <img
+              src="./assets/images/hero-couple.jpg"
+              alt="Animated portrait of Saira and Hassan holding hands under a royal Mughal arch"
+              class="hero-couple-img"
+            />
+            <!-- Luminous Heart Aura Over Their Clasped Hands -->
+            <div class="hands-aura" aria-hidden="true"></div>
+            <!-- Flowing Translucent Shimmer Veil Over Dupatta/Attire -->
+            <div class="dupatta-shimmer" aria-hidden="true"></div>
+            <!-- Twinkling Chandelier & Lantern Sparkles -->
+            <span class="glint glint-1" aria-hidden="true"></span>
+            <span class="glint glint-2" aria-hidden="true"></span>
+            <span class="glint glint-3" aria-hidden="true"></span>
+            <span class="glint glint-4" aria-hidden="true"></span>
+            <span class="glint glint-5" aria-hidden="true"></span>
+          </div>
+          <div class="hero-vignette-top"></div>
+          <div class="hero-vignette-bottom"></div>
+        </div>
+
+        <div class="hero-content-overlay">
+          <div class="bismillah-block">
+            <p class="bismillah-arabic" data-write="rtl" data-seq="1" data-sweep-ms="1100" id="hero-bismillah">
+              بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِیْمِ
+            </p>
+            <p class="bismillah-trans" data-write="chars" data-seq="2" data-speed="20" id="hero-bismillah-tr">
+              In the Name of Allah, the Most Gracious, the Most Merciful
+            </p>
+          </div>
+
+          <div class="hero-names-stage">
+            <p class="hero-eyebrow" data-write="chars" data-seq="3" data-speed="22" id="hero-eyebrow">
+              With the Blessings of Almighty Allah
+            </p>
+
+            <div class="couple-names-lockup">
+              <h1 class="script-name" data-write="chars" data-seq="4" data-speed="55" id="hero-bride">Saira</h1>
+              <span class="weds-pill" data-write="chars" data-seq="5" data-speed="45">Weds</span>
+              <h1 class="script-name" data-write="chars" data-seq="6" data-speed="55" id="hero-groom">Hassan</h1>
+            </div>
+
+            <div class="gold-ornament-divider" aria-hidden="true">
+              <span></span><i>✦</i><span></span>
+            </div>
+
+            <p class="hero-tagline" data-write="chars" data-seq="7" data-speed="18" id="hero-tagline">
+              Two souls bound by grace, two families united in timeless celebration.
+            </p>
+            <p class="hero-date-pill" data-write="chars" data-seq="8" data-speed="24" id="hero-date">
+              December 18 – 20, 2026 · Lahore
+            </p>
+          </div>
+
+          <button class="swipe-up-cue" type="button" data-jump-card="1">
+            <span class="cue-chevron">⌄</span>
+            <span id="hero-swipe-prompt">Swipe up to unfold the celebration</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- CARD 2: ROYAL INVITATION & QUICK EVENT NAV -->
+      <section class="invite-card card-blessing" id="card-invite" data-card-index="1" data-label="Invitation">
+        <div class="mughal-arch-frame">
+          <div class="arch-inner-border"></div>
+          <div class="corner-ornament tl"></div>
+          <div class="corner-ornament tr"></div>
+          <div class="corner-ornament bl"></div>
+          <div class="corner-ornament br"></div>
+
+          <div class="card-scroll-body center-stack">
+            <span class="royal-tag" data-write="chars" data-seq="1" data-speed="24">Royal Decree of Love</span>
+            <h2 class="editorial-heading" data-write="chars" data-seq="2" data-speed="30" id="invite-heading">
+              You Are Cordially Invited
+            </h2>
+
+            <blockquote class="quran-verse" data-write="chars" data-seq="3" data-speed="15" id="invite-verse"></blockquote>
+            <p class="verse-ref" data-write="chars" data-seq="4" data-speed="24" id="invite-verse-ref"></p>
+
+            <div class="gold-ornament-divider"><span></span><i>❖</i><span></span></div>
+
+            <div class="invite-prose" id="invite-prose"></div>
+
+            <div class="quick-events-box">
+              <p class="quick-events-label">Jump Directly to an Evening</p>
+              <div class="quick-event-pills" id="quick-event-pills"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARDS 3-6: DYNAMICALLY INJECTED 4 EVENTS (Mehndi, Sehrabandi, Baraat, Walima) -->
+      <div id="events-mount" class="events-mount-group"></div>
+
+      <!-- CARD 7: LIVE COUNTDOWN + INTERACTIVE RSVP -->
+      <section class="invite-card card-rsvp" id="card-rsvp" data-card-index="6" data-label="Countdown &amp; RSVP">
+        <div class="mughal-arch-frame compact-arch">
+          <div class="arch-inner-border"></div>
+          <div class="card-scroll-body">
+            <div class="countdown-section">
+              <span class="royal-tag" data-write="chars" data-seq="1" data-speed="22">Counting Every Heartbeat</span>
+              <h2 class="script-section-title" data-write="chars" data-seq="2" data-speed="32">Until We Say Qubool</h2>
+              <div class="countdown-grid" id="countdown-grid">
+                <div class="time-tile"><strong id="cd-days">00</strong><span>Days</span></div>
+                <div class="time-tile"><strong id="cd-hours">00</strong><span>Hours</span></div>
+                <div class="time-tile"><strong id="cd-mins">00</strong><span>Mins</span></div>
+                <div class="time-tile"><strong id="cd-secs">00</strong><span>Secs</span></div>
+              </div>
+            </div>
+
+            <div class="gold-ornament-divider"><span></span><i>✦</i><span></span></div>
+
+            <form id="rsvp-form" class="rsvp-form" novalidate>
+              <h3 class="rsvp-title" data-write="chars" data-seq="3" data-speed="26">Kindly R.S.V.P.</h3>
+              <p class="rsvp-sub">Please let our families know you will be gracing the celebrations</p>
+
+              <div class="field-group">
+                <label for="rsvp-name">Your Full Name</label>
+                <input id="rsvp-name" name="name" type="text" placeholder="e.g. Dr. Ayesha &amp; Bilal Ahmed" required />
+              </div>
+
+              <div class="attendance-toggle" role="group" aria-label="Attendance choice">
+                <button type="button" class="att-btn active" data-att="Joyfully Accept">✦ Joyfully Accept</button>
+                <button type="button" class="att-btn" data-att="Regretfully Decline">Regretfully Decline</button>
+              </div>
+
+              <div class="field-row">
+                <div class="field-group">
+                  <label for="rsvp-guests">Guests</label>
+                  <select id="rsvp-guests" name="guests">
+                    <option value="1">1 Guest</option>
+                    <option value="2" selected>2 Guests</option>
+                    <option value="3">3 Guests</option>
+                    <option value="4">4 Guests</option>
+                    <option value="5+">5+ Family</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label>Attending Events</label>
+                  <div class="rsvp-event-chips" id="rsvp-event-chips">
+                    <button type="button" class="chip active" data-ev="Mehndi">Mehndi</button>
+                    <button type="button" class="chip active" data-ev="Sehrabandi">Sehrabandi</button>
+                    <button type="button" class="chip active" data-ev="Baraat">Baraat</button>
+                    <button type="button" class="chip active" data-ev="Walima">Walima</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="rsvp-note">Duas &amp; Wishes for Saira &amp; Hassan</label>
+                <textarea id="rsvp-note" name="note" rows="2" placeholder="Write a warm blessing for the couple..."></textarea>
+              </div>
+
+              <div class="rsvp-actions">
+                <button type="submit" class="btn-gold-primary">Confirm Card RSVP</button>
+                <button type="button" id="whatsapp-rsvp-btn" class="btn-obsidian-outline">Send via WhatsApp</button>
+              </div>
+
+              <div id="rsvp-confirmation" class="rsvp-confirmation" hidden>
+                <div class="wax-badge">✓</div>
+                <div>
+                  <strong id="rsvp-confirm-title">RSVP Sealed with Love</strong>
+                  <p id="rsvp-confirm-msg"></p>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 8: FAMILIES & CONCIERGE -->
+      <section class="invite-card card-families" id="card-families" data-card-index="7" data-label="Families &amp; Guide">
+        <div class="mughal-arch-frame">
+          <div class="arch-inner-border"></div>
+          <div class="card-scroll-body">
+            <span class="royal-tag" data-write="chars" data-seq="1" data-speed="22">With Heartfelt Warmth</span>
+            <h2 class="script-section-title" data-write="chars" data-seq="2" data-speed="30">Our Beloved Families</h2>
+
+            <div class="families-grid" id="families-grid"></div>
+
+            <div class="gold-ornament-divider"><span></span><i>❖</i><span></span></div>
+
+            <h3 class="concierge-heading">Guest Concierge &amp; Etiquette</h3>
+            <div class="palette-swatches" aria-label="Wedding Royal Theme Colors">
+              <span class="swatch-pill"><i style="background:#5C0A1E"></i>Burgundy</span>
+              <span class="swatch-pill"><i style="background:#D4AF37"></i>Burnished Gold</span>
+              <span class="swatch-pill"><i style="background:#141013"></i>Obsidian</span>
+            </div>
+            <div class="concierge-list" id="concierge-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARD 9: GRAND FINALE -->
+      <section class="invite-card card-finale" id="card-finale" data-card-index="8" data-label="Grand Finale">
+        <div class="finale-mandala-bg" aria-hidden="true">
+          <svg viewBox="0 0 320 320" class="mandala-spin-outer">
+            <circle cx="160" cy="160" r="148" fill="none" stroke="rgba(212,175,55,0.22)" stroke-width="1" stroke-dasharray="4 6" />
+            <circle cx="160" cy="160" r="126" fill="none" stroke="rgba(212,175,55,0.34)" stroke-width="1.2" />
+            <polygon points="160,18 190,72 250,70 218,122 268,160 218,198 250,250 190,248 160,302 130,248 70,250 102,198 52,160 102,122 70,70 130,72" fill="none" stroke="rgba(212,175,55,0.18)" stroke-width="1" />
+          </svg>
+          <svg viewBox="0 0 220 220" class="mandala-spin-inner">
+            <circle cx="110" cy="110" r="92" fill="none" stroke="rgba(184,41,75,0.45)" stroke-width="1.2" stroke-dasharray="2 5" />
+            <rect x="44" y="44" width="132" height="132" fill="none" stroke="rgba(212,175,55,0.26)" stroke-width="1" />
+            <rect x="44" y="44" width="132" height="132" fill="none" stroke="rgba(212,175,55,0.26)" stroke-width="1" transform="rotate(45 110 110)" />
+          </svg>
+        </div>
+
+        <div class="finale-content">
+          <div class="finale-crest-wrap">
+            <svg viewBox="0 0 160 160" class="finale-crest-svg" aria-hidden="true">
+              <circle class="draw-stroke" cx="80" cy="80" r="68" fill="rgba(42,4,14,0.65)" stroke="url(#goldGrad)" stroke-width="2" />
+              <circle class="draw-stroke-delay" cx="80" cy="80" r="58" fill="none" stroke="rgba(243,216,120,0.45)" stroke-width="0.9" stroke-dasharray="3 4" />
+            </svg>
+            <div class="finale-monogram">
+              <span>S</span>
+              <small>&amp;</small>
+              <span>H</span>
+            </div>
+          </div>
+
+          <span class="royal-tag" data-write="chars" data-seq="1" data-speed="22" id="finale-eyebrow">Written in the Stars</span>
+          <h2 class="finale-heading" data-write="chars" data-seq="2" data-speed="34" id="finale-heading">Forever Begins With You</h2>
+
+          <p class="finale-urdu" data-write="rtl" data-seq="3" data-sweep-ms="1100" id="finale-urdu">
+            دعاؤں کی التماس · محبت اور برکتوں بھرا نیا سفر
+          </p>
+
+          <p class="finale-note" data-write="chars" data-seq="4" data-speed="16" id="finale-note"></p>
+          <p class="finale-signature" data-write="chars" data-seq="5" data-speed="32" id="finale-signature"></p>
+
+          <div class="finale-actions">
+            <button type="button" id="shower-petals-btn" class="btn-gold-primary">
+              ✦ Shower Rose Petals &amp; Duas
+            </button>
+            <div class="finale-secondary-row">
+              <button type="button" id="share-invite-btn" class="btn-obsidian-outline">
+                Share Invitation
+              </button>
+              <button type="button" id="replay-ribbon-btn" class="btn-obsidian-outline">
+                ✂ Replay Ribbon
+              </button>
+            </div>
+          </div>
+          <p id="finale-toast" class="finale-toast" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- PERSISTENT FLOATING BOTTOM DOCK: MUSIC TOGGLE & CARD NAV -->
+    <div id="floating-dock" class="floating-dock is-hidden" aria-label="Audio and card controls">
+      <button id="music-toggle" class="music-pill" type="button" aria-label="Toggle wedding music" aria-pressed="false">
+        <span class="eq-bars" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </span>
+        <span class="music-icon" aria-hidden="true">♪</span>
+        <span class="music-text">
+          <strong id="music-status-label">Music Off</strong>
+          <small id="music-track-name">Raag Yaman</small>
+        </span>
+      </button>
+
+      <button id="next-card-btn" class="next-card-pill" type="button" aria-label="Next card">
+        <span id="card-counter">01 / 09</span>
+        <span class="next-arrow" aria-hidden="true">↓</span>
+      </button>
+    </div>
+  </main>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
