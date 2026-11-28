@@ -109,7 +109,7 @@
         <div class="cut-guide-line" aria-hidden="true"></div>
 
         <!-- Custom Animated Gold Scissors Icon -->
-        <button id="scissors-handle" class="scissors-handle" type="button" aria-label="Golden scissors — swipe across or tap to cut ribbon">
+        <button id="scissors-handle" class="scissors-handle" type="button" aria-label="Golden scissors — swipe across the ribbon to cut">
           <span class="scissors-pulse"></span>
           <svg viewBox="0 0 64 64" class="scissors-svg" aria-hidden="true">
             <defs>
@@ -136,13 +136,10 @@
       </div>
 
       <footer class="ribbon-footer">
-        <div class="swipe-gesture-hint">
+        <div class="swipe-gesture-hint" id="swipe-gesture-hint">
           <span class="swipe-arrow-track">✂ ⟶ ⟶ ⟶</span>
           <span id="ribbon-instruction">Swipe scissors across the silk ribbon to unveil</span>
         </div>
-        <button id="tap-cut-btn" class="tap-cut-btn" type="button">
-          Or tap here to cut &amp; enter
-        </button>
       </footer>
     </section>
 
@@ -411,7 +408,7 @@
         </span>
         <span class="music-icon" aria-hidden="true">♪</span>
         <span class="music-text">
-          <strong id="music-status-label">Music On</strong>
+          <strong id="music-status-label">Music Off</strong>
           <small id="music-track-name">Kudmayi · Wedding Song</small>
         </span>
       </button>
