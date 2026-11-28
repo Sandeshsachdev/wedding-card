@@ -50,7 +50,27 @@
     <!-- Continuous Falling Rose Petals & Gold Leaf Layer -->
     <canvas id="petals-canvas" class="petals-canvas" aria-hidden="true"></canvas>
 
-    <!-- PRE-REVEAL CEREMONY: ROYAL DOORS + CUT THE RIBBON -->
+    <!-- STEP 1: ROYAL WAX-SEAL WELCOME CURTAIN (Unlocks iOS/Mobile Audio Smoothly Before Ribbon) -->
+    <section id="entry-veil" class="entry-veil" aria-label="Royal invitation welcome seal">
+      <div class="entry-veil-glow" aria-hidden="true"></div>
+      <div class="entry-veil-arch">
+        <p class="entry-eyebrow">Royal Wedding Invitation</p>
+        <h2 class="entry-couple">Saira <span>&amp;</span> Hassan</h2>
+        <p class="entry-subtitle">December 18 – 20, 2026 · Lahore</p>
+
+        <button id="enter-seal-btn" class="wax-seal-btn" type="button" aria-label="Tap royal seal to unveil the wedding ribbon">
+          <span class="seal-orbit" aria-hidden="true"></span>
+          <span class="seal-core">
+            <span class="seal-monogram">S&amp;H</span>
+            <span class="seal-cta">Tap Seal</span>
+          </span>
+        </button>
+
+        <p class="entry-instruction">Tap the royal seal to approach the ribbon</p>
+      </div>
+    </section>
+
+    <!-- STEP 2: PRE-REVEAL CEREMONY: ROYAL DOORS + CUT THE RIBBON -->
     <section id="ribbon-overlay" class="ribbon-overlay" aria-label="Cut the ribbon to open invitation">
       <div class="doors-perspective">
         <div class="palace-door door-left">
