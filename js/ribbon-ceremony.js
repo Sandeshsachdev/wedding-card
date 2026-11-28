@@ -1,11 +1,10 @@
 /**
  * Interactive "Cut the Ribbon" Opening Ceremony.
- * Tracks pointer/touch swipe across the silk ribbon with golden scissors,
- * renders a live gold cut-spark trail, snips the ribbon cleanly in half,
- * swings open the 3D palace doors, and triggers music + 7s side red flower shower.
+ * Strictly requires a genuine swipe cut across the ribbon (clicking/tapping scissors
+ * alone NEVER cuts the ribbon and NEVER starts the song).
  */
 export class RibbonCeremony {
-  constructor({ overlay, ribbonZone, scissorsEl, ribbonLeft, ribbonRight, bowEl, cutLineCanvas, onFirstTouch, onCutRelease, onComplete }) {
+  constructor({ overlay, ribbonZone, scissorsEl, ribbonLeft, ribbonRight, bowEl, cutLineCanvas, hintEl, onCutRelease, onComplete }) {
     this.overlay = overlay;
     this.ribbonZone = ribbonZone;
     this.scissorsEl = scissorsEl;
@@ -13,14 +12,13 @@ export class RibbonCeremony {
     this.ribbonRight = ribbonRight;
     this.bowEl = bowEl;
     this.cutLineCanvas = cutLineCanvas;
-    this.onFirstTouch = onFirstTouch;
+    this.hintEl = hintEl;
     this.onCutRelease = onCutRelease;
     this.onComplete = onComplete;
 
     this.ctx = cutLineCanvas ? cutLineCanvas.getContext("2d") : null;
     this.isSwiping = false;
     this.isCut = false;
-    this.startX = null;
     this.minX = Infinity;
     this.maxX = -Infinity;
     this.trailPoints = [];
@@ -35,7 +33,7 @@ export class RibbonCeremony {
   _resizeCanvas() {
     if (!this.cutLineCanvas || !this.ribbonZone) return;
     const rect = this.ribbonZone.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.canvasW = rect.width || 400;
     this.canvasH = rect.height || 180;
     this.cutLineCanvas.width = Math.floor(this.canvasW * dpr);
@@ -48,19 +46,21 @@ export class RibbonCeremony {
     if (!zone) return;
 
     zone.addEventListener("pointerdown", (e) => {
-      if (this.onFirstTouch) this.onFirstTouch();
       if (this.isCut) return;
       this.isSwiping = true;
-      zone.setPointerCapture(e.pointerId);
+      try {
+        zone.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore capture issues on older browsers
+      }
       const rect = zone.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      this.startX = x;
       this.minX = x;
       this.maxX = x;
       this.trailPoints = [{ x, y, life: 1 }];
       this._moveScissors(x, y, true);
-      this._spawnSparks(x, y, 6);
+      this._spawnSparks(x, y, 4);
       this._startTrailLoop();
     });
 
@@ -76,45 +76,70 @@ export class RibbonCeremony {
       this._moveScissors(x, y, true);
 
       const span = this.maxX - this.minX;
-      const ratio = Math.min(1, span / Math.max(120, rect.width * 0.42));
+      const centerX = rect.width * 0.5;
+      const crossedCenter = this.minX <= centerX + 18 && this.maxX >= centerX - 18;
+      const ratio = Math.min(1, span / Math.max(115, rect.width * 0.42));
       this.ribbonZone.style.setProperty("--cut-progress", ratio.toFixed(3));
 
-      if (Math.random() < 0.65) {
-        this._spawnSparks(x, y, 2);
+      if (Math.random() < 0.45) {
+        this._spawnSparks(x, y, 1);
       }
 
-      if (span >= Math.max(95, rect.width * 0.38)) {
+      // Cut ONLY when user has genuinely swiped across the ribbon & past the center knot
+      if (crossedCenter && span >= Math.max(105, rect.width * 0.38)) {
         this._executeCut(x, y);
       }
     });
 
     const endSwipe = () => {
-      if (this.isCut && this.onCutRelease) {
-        this.onCutRelease();
+      if (this.isCut) {
+        if (this.onCutRelease) this.onCutRelease();
+        return;
       }
-      if (!this.isSwiping || this.isCut) return;
+      if (!this.isSwiping) return;
+      const span = this.maxX - this.minX;
       this.isSwiping = false;
       this.scissorsEl.classList.remove("is-cutting");
+
+      // If user tapped or barely dragged without cutting, gently pulse the swipe hint (NO cut, NO music)
+      if (!Number.isFinite(span) || span < 60) {
+        this._nudgeHint();
+      }
     };
 
     zone.addEventListener("pointerup", endSwipe);
     zone.addEventListener("pointercancel", endSwipe);
-    zone.addEventListener("touchend", () => {
-      if (this.isCut && this.onCutRelease) {
-        this.onCutRelease();
-      }
-    }, { passive: true });
+    zone.addEventListener(
+      "touchend",
+      () => {
+        if (this.isCut && this.onCutRelease) {
+          this.onCutRelease();
+        }
+      },
+      { passive: true }
+    );
 
+    // Clicking scissors directly only shows a quick snip animation + nudge to swipe across (never cuts or plays song!)
     if (this.scissorsEl) {
       this.scissorsEl.addEventListener("click", (e) => {
-        if (this.onFirstTouch) this.onFirstTouch();
         if (this.isCut) return;
-        const span = this.maxX - this.minX;
-        if (!Number.isFinite(span) || span < 18) {
-          e.stopPropagation();
-          this._autoSwipeAndCut();
-        }
+        e.stopPropagation();
+        this._nudgeHint();
       });
+    }
+  }
+
+  _nudgeHint() {
+    if (this.scissorsEl) {
+      this.scissorsEl.classList.add("is-cutting");
+      setTimeout(() => {
+        if (!this.isSwiping) this.scissorsEl.classList.remove("is-cutting");
+      }, 320);
+    }
+    if (this.hintEl) {
+      this.hintEl.classList.remove("nudge-flash");
+      void this.hintEl.offsetWidth;
+      this.hintEl.classList.add("nudge-flash");
     }
   }
 
@@ -130,44 +155,19 @@ export class RibbonCeremony {
     }
   }
 
-  _autoSwipeAndCut() {
-    if (this.onFirstTouch) this.onFirstTouch();
-    if (this.isCut) return;
-    const rect = this.ribbonZone.getBoundingClientRect();
-    const midY = rect.height * 0.5;
-    let step = 0;
-    const steps = 16;
-    this._startTrailLoop();
-
-    const tick = () => {
-      if (this.isCut) return;
-      step++;
-      const p = step / steps;
-      const x = rect.width * (0.22 + 0.56 * p);
-      this.trailPoints.push({ x, y: midY, life: 1 });
-      this._moveScissors(x, midY, true);
-      this._spawnSparks(x, midY, 3);
-      if (step < steps) {
-        requestAnimationFrame(tick);
-      } else {
-        this._executeCut(x, midY);
-      }
-    };
-    requestAnimationFrame(tick);
-  }
-
   _spawnSparks(x, y, count) {
     for (let i = 0; i < count; i++) {
+      if (this.sparks.length >= 28) this.sparks.shift();
       const angle = Math.random() * Math.PI * 2;
-      const spd = 1 + Math.random() * 3.8;
+      const spd = 1 + Math.random() * 3.2;
       this.sparks.push({
         x,
         y,
         vx: Math.cos(angle) * spd,
-        vy: Math.sin(angle) * spd - 0.8,
-        size: 1.5 + Math.random() * 2.5,
+        vy: Math.sin(angle) * spd - 0.7,
+        size: 1.5 + Math.random() * 2.2,
         life: 1,
-        decay: 0.03 + Math.random() * 0.025,
+        decay: 0.04 + Math.random() * 0.025,
       });
     }
   }
@@ -182,7 +182,7 @@ export class RibbonCeremony {
       this.ctx.clearRect(0, 0, this.canvasW, this.canvasH);
 
       for (let i = this.trailPoints.length - 1; i >= 0; i--) {
-        this.trailPoints[i].life -= 0.045;
+        this.trailPoints[i].life -= 0.055;
         if (this.trailPoints[i].life <= 0) this.trailPoints.splice(i, 1);
       }
 
@@ -194,8 +194,6 @@ export class RibbonCeremony {
           const p0 = this.trailPoints[i - 1];
           const p1 = this.trailPoints[i];
           this.ctx.strokeStyle = `rgba(243, 216, 120, ${Math.max(0, p1.life * 0.9)})`;
-          this.ctx.shadowColor = "#F3D878";
-          this.ctx.shadowBlur = 12;
           this.ctx.lineWidth = 3 * p1.life;
           this.ctx.beginPath();
           this.ctx.moveTo(p0.x, p0.y);
@@ -214,17 +212,14 @@ export class RibbonCeremony {
         if (s.life <= 0) {
           this.sparks.splice(i, 1);
         } else {
-          this.ctx.save();
           this.ctx.globalAlpha = s.life;
           this.ctx.fillStyle = "#FFF0B8";
-          this.ctx.shadowColor = "#D4AF37";
-          this.ctx.shadowBlur = 8;
           this.ctx.beginPath();
           this.ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
           this.ctx.fill();
-          this.ctx.restore();
         }
       }
+      this.ctx.globalAlpha = 1;
 
       if (this.isSwiping || this.trailPoints.length > 0 || this.sparks.length > 0) {
         this.rafId = requestAnimationFrame(render);
@@ -239,7 +234,7 @@ export class RibbonCeremony {
     if (this.isCut) return;
     this.isCut = true;
     this.isSwiping = false;
-    this._spawnSparks(cutX, cutY, 34);
+    this._spawnSparks(cutX, cutY, 20);
 
     const zoneRect = this.ribbonZone.getBoundingClientRect();
     const overlayRect = this.overlay.getBoundingClientRect();
@@ -261,8 +256,8 @@ export class RibbonCeremony {
     this.sparks = [];
     this.ribbonZone.style.setProperty("--cut-progress", "0");
     if (this.scissorsEl) {
-      this.scissorsEl.style.left = "20%";
-      this.scissorsEl.style.transform = "translate(-50%, -50%)";
+      this.scissorsEl.style.left = "";
+      this.scissorsEl.style.transform = "";
       this.scissorsEl.classList.remove("is-cutting");
     }
     this.overlay.classList.remove("is-ribbon-cut", "is-doors-open", "is-hidden");

@@ -302,25 +302,21 @@ class RoyalWeddingApp {
       ribbonRight: document.getElementById("ribbon-right"),
       bowEl: document.getElementById("ribbon-bow"),
       cutLineCanvas: document.getElementById("cut-line-canvas"),
-      onFirstTouch: () => {
-        // Silently unlock mobile audio element without playing until the ribbon is cut
-        this.audio.primeForMobile();
-      },
+      hintEl: document.getElementById("swipe-gesture-hint"),
       onCutRelease: () => {
-        // Fallback inside touchend/pointerup after cut finishes on mobile Safari/Chrome
+        // Safeguard inside touchend/pointerup right after ribbon cut completes on mobile
         this.audio.ensurePlayingAfterCut();
       },
       onComplete: ({ burstX, burstY }) => {
         this.audio.playSnipSFX();
         this.audio.startOnRibbonCut();
-        this.petals.startAmbient(40);
-        this.petals.burst(burstX, burstY, 44);
-        // 7-second dramatic dual-side red flower shower onto the couple as doors open
+        this.petals.startAmbient(24);
+        this.petals.burst(burstX, burstY, 30);
+        // 7-second smooth dual-side red flower shower onto the couple as doors open
         this.petals.startSideRedFlowerShower(7000);
 
-        // Sequence: ribbon separates (320ms) -> 3D palace doors swing open -> overlay fades -> Hero writing begins
+        // Sequence: ribbon separates (320ms) -> 3D palace doors swing open -> overlay fades -> settles out of GPU
         setTimeout(() => {
-          this.audio.playRevealChime();
           overlay.classList.add("is-doors-open");
         }, 320);
 
@@ -332,12 +328,13 @@ class RoyalWeddingApp {
           this.stage.classList.add("is-unlocked");
           this.typewriter.revealCard(this.cards[0], true);
         }, 1250);
-      },
-    });
 
-    document.getElementById("tap-cut-btn").addEventListener("click", () => {
-      this.audio.primeForMobile();
-      this.ribbonCeremony._autoSwipeAndCut();
+        setTimeout(() => {
+          if (this.ribbonCeremony.isCut) {
+            overlay.classList.add("is-doors-settled");
+          }
+        }, 2050);
+      },
     });
   }
 
@@ -487,6 +484,7 @@ class RoyalWeddingApp {
       this.audio.resetForRibbon();
       this.dock.classList.add("is-hidden");
       this.stage.classList.remove("is-unlocked");
+      document.getElementById("ribbon-overlay").classList.remove("is-doors-settled");
       this.jumpToCard(0);
       setTimeout(() => {
         this.ribbonCeremony.reset();

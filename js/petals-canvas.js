@@ -1,41 +1,107 @@
 /**
- * 60fps Canvas Particle System:
- * 1) Dual-Side 7-Second Red Flower & Rose Petal Shower (left & right flanks throwing flowers over the couple)
- * 2) Continuous Ambient Falling Rose Petals & Gold Leaf
- * 3) Interactive Burst Explosions
+ * High-Performance 60fps Offscreen Sprite-Cached Particle System:
+ * Pre-renders red rose flowers, red petals, and gold sparks onto offscreen canvases once,
+ * then composites via hardware-accelerated drawImage() with capped budgets for zero mobile lag.
  */
 export class PetalsCanvas {
   constructor(canvas) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext("2d");
+    this.ctx = canvas.getContext("2d", { alpha: true });
     this.particles = [];
     this.burstParticles = [];
     this.running = false;
     this.ambientEnabled = false;
     this.sideShowerEnd = 0;
-    this.sideShowerDuration = 7000;
     this.lastFrameTime = 0;
     this.spawnAccumulator = 0;
     this.rafId = null;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    this.ambientPalette = [
-      { type: "petal", fill: "#B30E2A", edge: "#E62243", dark: "#4F0411", alpha: 0.9 },
-      { type: "petal", fill: "#8A0A20", edge: "#C91837", dark: "#3D030D", alpha: 0.9 },
-      { type: "petal", fill: "#D41637", edge: "#FF4262", dark: "#680617", alpha: 0.86 },
-      { type: "gold", fill: "#E7C45E", edge: "#FFF0B3", alpha: 0.85 },
-      { type: "gold", fill: "#C99B2B", edge: "#F6DA81", alpha: 0.8 },
-    ];
+    // Cap DPR at 1.5 for crisp visuals without over-filling mobile GPU memory
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    this.maxBurstParticles = 88;
+    this.maxAmbientParticles = 24;
 
-    this.redFlowerPalette = [
+    this.sprites = this._buildSpriteCache();
+    this.resize();
+    window.addEventListener("resize", () => this.resize());
+  }
+
+  /** Pre-render flower/petal/spark sprites ONCE to avoid per-frame gradient & path overhead */
+  _buildSpriteCache() {
+    const flowerTones = [
       { fill: "#D91134", edge: "#FF4766", dark: "#6B0416" },
       { fill: "#BE0B29", edge: "#EB2445", dark: "#540310" },
       { fill: "#E61C3E", edge: "#FF5C78", dark: "#780619" },
-      { fill: "#A10721", edge: "#D61A3A", dark: "#45020D" },
     ];
 
-    this.resize();
-    window.addEventListener("resize", () => this.resize());
+    const makeCanvas = (size) => {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      return [c, c.getContext("2d")];
+    };
+
+    const redFlowers = flowerTones.map((tone) => {
+      const [c, g] = makeCanvas(56);
+      const r = 20;
+      g.translate(28, 28);
+      for (let i = 0; i < 5; i++) {
+        g.save();
+        g.rotate((i * Math.PI * 2) / 5);
+        const grad = g.createRadialGradient(0, -r * 0.45, r * 0.1, 0, -r * 0.45, r * 0.65);
+        grad.addColorStop(0, tone.edge);
+        grad.addColorStop(0.6, tone.fill);
+        grad.addColorStop(1, tone.dark);
+        g.fillStyle = grad;
+        g.beginPath();
+        g.ellipse(0, -r * 0.48, r * 0.42, r * 0.54, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+      g.fillStyle = tone.dark;
+      g.beginPath();
+      g.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#F5D06B";
+      g.beginPath();
+      g.arc(0, 0, r * 0.12, 0, Math.PI * 2);
+      g.fill();
+      return c;
+    });
+
+    const redPetals = flowerTones.map((tone) => {
+      const [c, g] = makeCanvas(38);
+      const s = 14;
+      g.translate(19, 19);
+      const grad = g.createLinearGradient(-s, -s, s, s);
+      grad.addColorStop(0, tone.edge);
+      grad.addColorStop(0.55, tone.fill);
+      grad.addColorStop(1, tone.dark);
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(0, -s);
+      g.bezierCurveTo(s * 0.95, -s * 0.85, s * 1.05, s * 0.45, 0, s);
+      g.bezierCurveTo(-s * 0.95, s * 0.55, -s * 0.85, -s * 0.65, 0, -s);
+      g.fill();
+      return c;
+    });
+
+    const [goldSpark, sg] = makeCanvas(24);
+    sg.translate(12, 12);
+    const sGrad = sg.createRadialGradient(0, 0, 0, 0, 0, 10);
+    sGrad.addColorStop(0, "#FFFBE6");
+    sGrad.addColorStop(0.5, "#E7C45E");
+    sGrad.addColorStop(1, "rgba(212, 175, 55, 0)");
+    sg.fillStyle = sGrad;
+    sg.beginPath();
+    sg.moveTo(0, -10);
+    sg.lineTo(4, 0);
+    sg.lineTo(0, 10);
+    sg.lineTo(-4, 0);
+    sg.closePath();
+    sg.fill();
+
+    return { redFlowers, redPetals, goldSpark };
   }
 
   resize() {
@@ -50,29 +116,35 @@ export class PetalsCanvas {
   }
 
   _createAmbientParticle(spawnAtTop = false) {
-    const pick = this.ambientPalette[Math.floor(Math.random() * this.ambientPalette.length)];
-    const isGold = pick.type === "gold";
+    const isGold = Math.random() < 0.25;
+    const sprite = isGold
+      ? this.sprites.goldSpark
+      : this.sprites.redPetals[Math.floor(Math.random() * this.sprites.redPetals.length)];
+
     return {
-      ...pick,
+      sprite,
+      drawSize: isGold ? 10 + Math.random() * 6 : 16 + Math.random() * 12,
+      isFlower: false,
       x: Math.random() * this.width,
-      y: spawnAtTop ? -24 - Math.random() * 80 : Math.random() * this.height,
-      size: isGold ? 2.5 + Math.random() * 3.8 : 7.5 + Math.random() * 8,
-      vy: isGold ? 0.5 + Math.random() * 0.8 : 0.85 + Math.random() * 1.25,
-      vx: (Math.random() - 0.5) * 0.5,
-      swayAmp: 0.35 + Math.random() * 0.95,
-      swayFreq: 0.009 + Math.random() * 0.015,
+      y: spawnAtTop ? -24 - Math.random() * 60 : Math.random() * this.height,
+      vy: isGold ? 0.55 + Math.random() * 0.7 : 0.9 + Math.random() * 1.1,
+      vx: (Math.random() - 0.5) * 0.4,
+      swayAmp: 0.35 + Math.random() * 0.65,
+      swayFreq: 0.01 + Math.random() * 0.015,
       phase: Math.random() * Math.PI * 2,
       rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.038,
+      vRot: (Math.random() - 0.5) * 0.035,
       flip: Math.random() * Math.PI * 2,
-      vFlip: 0.02 + Math.random() * 0.038,
+      vFlip: 0.02 + Math.random() * 0.035,
+      alpha: isGold ? 0.82 : 0.88,
     };
   }
 
-  startAmbient(count = 40) {
+  startAmbient(count = 24) {
     this.ambientEnabled = true;
+    const target = Math.min(count, this.maxAmbientParticles);
     if (this.particles.length === 0) {
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < target; i++) {
         this.particles.push(this._createAmbientParticle(false));
       }
     }
@@ -80,95 +152,101 @@ export class PetalsCanvas {
   }
 
   /**
-   * 7-second dramatic dual-side red flower shower:
-   * Launches continuous arcs of whole red rose blooms & crimson petals from both
-   * left & right edges raining inward over the couple.
+   * Smooth 7-second dual-side red flower shower from both left & right edges
    */
   startSideRedFlowerShower(durationMs = 7000) {
     const now = performance.now();
-    this.sideShowerDuration = durationMs;
     this.sideShowerEnd = now + durationMs;
 
-    // Immediate opening celebratory double-side volley
-    for (let i = 0; i < 34; i++) {
-      this._spawnSideThrow("left", 1.15);
-      this._spawnSideThrow("right", 1.15);
+    // Crisp initial volley from both sides without overloading frame 1
+    for (let i = 0; i < 16; i++) {
+      this._spawnSideThrow("left", 1.1);
+      this._spawnSideThrow("right", 1.1);
     }
 
     this._ensureRunning();
   }
 
   _spawnSideThrow(side, powerScale = 1.0) {
-    const fromLeft = side === "left";
-    const startX = fromLeft ? -10 - Math.random() * 14 : this.width + 10 + Math.random() * 14;
-    const startY = this.height * (0.08 + Math.random() * 0.54);
+    if (this.burstParticles.length >= this.maxBurstParticles) {
+      // Recycle oldest particle so active budget stays constant and smooth
+      this.burstParticles.shift();
+    }
 
-    // Scale horizontal velocity to stage width so flowers arc nicely across the center couple
-    const baseSpeed = this.width * (0.0075 + Math.random() * 0.0145) * powerScale;
+    const fromLeft = side === "left";
+    const startX = fromLeft ? -12 : this.width + 12;
+    const startY = this.height * (0.08 + Math.random() * 0.52);
+
+    const baseSpeed = this.width * (0.0075 + Math.random() * 0.0135) * powerScale;
     const vx = fromLeft ? baseSpeed : -baseSpeed;
-    const vy = -2.2 - Math.random() * 3.8;
+    const vy = -2.2 - Math.random() * 3.4;
 
     const roll = Math.random();
     const isSpark = roll < 0.08;
-    const isWholeFlower = !isSpark && roll < 0.44;
-    const tone = this.redFlowerPalette[Math.floor(Math.random() * this.redFlowerPalette.length)];
+    const isWholeFlower = !isSpark && roll < 0.45;
+    const sprite = isSpark
+      ? this.sprites.goldSpark
+      : isWholeFlower
+        ? this.sprites.redFlowers[Math.floor(Math.random() * this.sprites.redFlowers.length)]
+        : this.sprites.redPetals[Math.floor(Math.random() * this.sprites.redPetals.length)];
 
     this.burstParticles.push({
-      type: isSpark ? "spark" : isWholeFlower ? "red-flower" : "petal",
-      fill: isSpark ? "#FFF0B8" : tone.fill,
-      edge: isSpark ? "#FFFBE6" : tone.edge,
-      dark: tone.dark || "#4A020E",
+      sprite,
+      drawSize: isSpark ? 11 + Math.random() * 5 : isWholeFlower ? 24 + Math.random() * 12 : 18 + Math.random() * 11,
+      isFlower: isWholeFlower,
       x: startX,
       y: startY,
       vx,
       vy,
       gravity: isSpark ? 0.055 : isWholeFlower ? 0.078 : 0.062,
-      drag: isWholeFlower ? 0.989 : 0.986,
-      swayAmp: isWholeFlower ? 0.28 : 0.55,
+      drag: 0.987,
+      swayAmp: isWholeFlower ? 0.22 : 0.45,
       phase: Math.random() * Math.PI * 2,
-      size: isSpark
-        ? 2.4 + Math.random() * 3.4
-        : isWholeFlower
-          ? 9.5 + Math.random() * 6.5
-          : 7.5 + Math.random() * 7.5,
       rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.11,
+      vRot: (Math.random() - 0.5) * 0.1,
       flip: Math.random() * Math.PI * 2,
-      vFlip: isWholeFlower ? 0.035 + Math.random() * 0.04 : 0.07 + Math.random() * 0.07,
+      vFlip: isWholeFlower ? 0.035 : 0.065,
       life: 1.0,
-      decay: 0.0038 + Math.random() * 0.003,
+      decay: 0.0046 + Math.random() * 0.003,
     });
   }
 
-  /** Launch a radial burst of red flowers & golden sparks from (x, y) */
-  burst(x, y, count = 48) {
-    for (let i = 0; i < count; i++) {
+  /** Radial celebratory burst */
+  burst(x, y, count = 32) {
+    const capped = Math.min(count, 42);
+    for (let i = 0; i < capped; i++) {
+      if (this.burstParticles.length >= this.maxBurstParticles) {
+        this.burstParticles.shift();
+      }
       const roll = Math.random();
-      const isSpark = roll < 0.34;
+      const isSpark = roll < 0.32;
       const isFlower = !isSpark && roll < 0.62;
       const angle = Math.random() * Math.PI * 2;
-      const speed = 1.8 + Math.random() * 6.2;
-      const tone = this.redFlowerPalette[Math.floor(Math.random() * this.redFlowerPalette.length)];
+      const speed = 1.8 + Math.random() * 5.6;
+      const sprite = isSpark
+        ? this.sprites.goldSpark
+        : isFlower
+          ? this.sprites.redFlowers[Math.floor(Math.random() * this.sprites.redFlowers.length)]
+          : this.sprites.redPetals[Math.floor(Math.random() * this.sprites.redPetals.length)];
+
       this.burstParticles.push({
-        type: isSpark ? "spark" : isFlower ? "red-flower" : "petal",
-        fill: isSpark ? "#F5DA82" : tone.fill,
-        edge: isSpark ? "#FFF7D6" : tone.edge,
-        dark: tone.dark,
+        sprite,
+        drawSize: isSpark ? 11 + Math.random() * 5 : isFlower ? 23 + Math.random() * 10 : 18 + Math.random() * 10,
+        isFlower,
         x,
         y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.8,
-        gravity: isSpark ? 0.065 : 0.055,
+        vy: Math.sin(angle) * speed - 1.7,
+        gravity: 0.058,
         drag: 0.978,
-        swayAmp: 0.35,
+        swayAmp: 0.28,
         phase: Math.random() * Math.PI * 2,
-        size: isSpark ? 2.4 + Math.random() * 3.6 : isFlower ? 9 + Math.random() * 5 : 7 + Math.random() * 7.5,
         rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.14,
+        vRot: (Math.random() - 0.5) * 0.12,
         flip: Math.random() * Math.PI * 2,
-        vFlip: 0.06 + Math.random() * 0.07,
+        vFlip: 0.055,
         life: 1.0,
-        decay: isSpark ? 0.013 + Math.random() * 0.01 : 0.0075 + Math.random() * 0.006,
+        decay: 0.0085 + Math.random() * 0.006,
       });
     }
     this._ensureRunning();
@@ -182,112 +260,54 @@ export class PetalsCanvas {
     }
   }
 
-  _drawParticle(p, alphaOverride) {
+  _drawSprite(p, alpha) {
     const ctx = this.ctx;
+    const scaleY = p.isFlower ? 0.72 + 0.28 * Math.abs(Math.cos(p.flip)) : 0.42 + 0.58 * Math.abs(Math.cos(p.flip));
+    const half = p.drawSize * 0.5;
+
     ctx.save();
+    ctx.globalAlpha = alpha;
     ctx.translate(p.x, p.y);
     ctx.rotate(p.rot);
-    const scaleY = p.type === "red-flower" ? 0.68 + 0.32 * Math.abs(Math.cos(p.flip)) : 0.35 + 0.65 * Math.abs(Math.cos(p.flip));
     ctx.scale(1, scaleY);
-    ctx.globalAlpha = alphaOverride !== undefined ? alphaOverride : p.alpha;
-
-    if (p.type === "spark" || p.type === "gold") {
-      const s = p.size;
-      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 1.4);
-      grad.addColorStop(0, p.edge);
-      grad.addColorStop(0.5, p.fill);
-      grad.addColorStop(1, "rgba(212, 175, 55, 0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(0, -s * 1.4);
-      ctx.lineTo(s * 0.55, 0);
-      ctx.lineTo(0, s * 1.4);
-      ctx.lineTo(-s * 0.55, 0);
-      ctx.closePath();
-      ctx.fill();
-    } else if (p.type === "red-flower") {
-      // Multi-petal lush crimson/red rose blossom
-      const r = p.size;
-      const petals = 5;
-      for (let i = 0; i < petals; i++) {
-        const ang = (i * Math.PI * 2) / petals;
-        ctx.save();
-        ctx.rotate(ang);
-        const grad = ctx.createRadialGradient(0, -r * 0.45, r * 0.1, 0, -r * 0.45, r * 0.65);
-        grad.addColorStop(0, p.edge);
-        grad.addColorStop(0.6, p.fill);
-        grad.addColorStop(1, p.dark);
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.ellipse(0, -r * 0.48, r * 0.42, r * 0.54, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-      // Inner layered rose swirl + warm gold center
-      ctx.fillStyle = p.dark;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#F5D06B";
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.12, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      // Curved organic red rose petal
-      const s = p.size;
-      const grad = ctx.createLinearGradient(-s, -s, s, s);
-      grad.addColorStop(0, p.edge);
-      grad.addColorStop(0.55, p.fill);
-      grad.addColorStop(1, p.dark || "#3D030D");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(0, -s);
-      ctx.bezierCurveTo(s * 0.95, -s * 0.85, s * 1.05, s * 0.45, 0, s);
-      ctx.bezierCurveTo(-s * 0.95, s * 0.55, -s * 0.85, -s * 0.65, 0, -s);
-      ctx.fill();
-
-      ctx.strokeStyle = "rgba(255, 220, 175, 0.18)";
-      ctx.lineWidth = 0.55;
-      ctx.stroke();
-    }
-
+    ctx.drawImage(p.sprite, -half, -half, p.drawSize, p.drawSize);
     ctx.restore();
   }
 
   _loop(now) {
     const dt = Math.min(48, Math.max(8, now - (this.lastFrameTime || now)));
+    const dtScale = dt / 16.67;
     this.lastFrameTime = now;
 
     this.ctx.clearRect(0, 0, this.width, this.height);
 
-    // 1. Dual-side 7-second red flower shower emitter
+    // 1. Dual-side 7-second red flower emitter
     if (now < this.sideShowerEnd) {
       const remaining = this.sideShowerEnd - now;
-      // Smoothly taper intensity in the final 1.2s of the 7-second shower
       const intensity = remaining < 1200 ? remaining / 1200 : 1.0;
-      this.spawnAccumulator += (dt / 16.67) * 2.1 * intensity;
+      this.spawnAccumulator += dtScale * 0.85 * intensity;
 
       while (this.spawnAccumulator >= 1) {
         this.spawnAccumulator -= 1;
-        this._spawnSideThrow("left", 0.85 + Math.random() * 0.35);
-        this._spawnSideThrow("right", 0.85 + Math.random() * 0.35);
+        this._spawnSideThrow("left", 0.85 + Math.random() * 0.3);
+        this._spawnSideThrow("right", 0.85 + Math.random() * 0.3);
       }
     }
 
-    // 2. Ambient falling petals & gold leaf
+    // 2. Ambient falling petals
     if (this.ambientEnabled) {
       for (let i = 0; i < this.particles.length; i++) {
         const p = this.particles[i];
-        p.phase += p.swayFreq;
-        p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
-        p.y += p.vy;
-        p.rot += p.vRot;
-        p.flip += p.vFlip;
+        p.phase += p.swayFreq * dtScale;
+        p.x += (p.vx + Math.sin(p.phase) * p.swayAmp) * dtScale;
+        p.y += p.vy * dtScale;
+        p.rot += p.vRot * dtScale;
+        p.flip += p.vFlip * dtScale;
 
         if (p.y > this.height + 26 || p.x < -34 || p.x > this.width + 34) {
           this.particles[i] = this._createAmbientParticle(true);
         } else {
-          this._drawParticle(p);
+          this._drawSprite(p, p.alpha);
         }
       }
     }
@@ -295,19 +315,20 @@ export class PetalsCanvas {
     // 3. Thrown red flowers & burst particles
     for (let i = this.burstParticles.length - 1; i >= 0; i--) {
       const b = this.burstParticles[i];
-      b.phase = (b.phase || 0) + 0.045;
-      b.vx *= b.drag;
-      b.vy = b.vy * b.drag + b.gravity;
-      b.x += b.vx + Math.sin(b.phase) * (b.swayAmp || 0);
-      b.y += b.vy;
-      b.rot += b.vRot;
-      b.flip += b.vFlip;
-      b.life -= b.decay;
+      b.phase += 0.045 * dtScale;
+      const dragPow = Math.pow(b.drag, dtScale);
+      b.vx *= dragPow;
+      b.vy = b.vy * dragPow + b.gravity * dtScale;
+      b.x += (b.vx + Math.sin(b.phase) * b.swayAmp) * dtScale;
+      b.y += b.vy * dtScale;
+      b.rot += b.vRot * dtScale;
+      b.flip += b.vFlip * dtScale;
+      b.life -= b.decay * dtScale;
 
       if (b.life <= 0 || b.y > this.height + 46) {
         this.burstParticles.splice(i, 1);
       } else {
-        this._drawParticle(b, Math.min(0.96, Math.max(0, b.life * 1.15)));
+        this._drawSprite(b, Math.min(0.95, Math.max(0, b.life * 1.15)));
       }
     }
 
