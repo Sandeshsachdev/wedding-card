@@ -303,6 +303,10 @@ class RoyalWeddingApp {
       bowEl: document.getElementById("ribbon-bow"),
       cutLineCanvas: document.getElementById("cut-line-canvas"),
       hintEl: document.getElementById("swipe-gesture-hint"),
+      onSwipeStart: () => {
+        // Silently wake AudioContext & decode buffer on touchstart (zero sound until ribbon cuts!)
+        this.audio.unlockMixerSilently();
+      },
       onCutRelease: () => {
         // Safeguard inside touchend/pointerup right after ribbon cut completes on mobile
         this.audio.ensurePlayingAfterCut();

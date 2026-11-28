@@ -4,7 +4,7 @@
  * alone NEVER cuts the ribbon and NEVER starts the song).
  */
 export class RibbonCeremony {
-  constructor({ overlay, ribbonZone, scissorsEl, ribbonLeft, ribbonRight, bowEl, cutLineCanvas, hintEl, onCutRelease, onComplete }) {
+  constructor({ overlay, ribbonZone, scissorsEl, ribbonLeft, ribbonRight, bowEl, cutLineCanvas, hintEl, onSwipeStart, onCutRelease, onComplete }) {
     this.overlay = overlay;
     this.ribbonZone = ribbonZone;
     this.scissorsEl = scissorsEl;
@@ -13,6 +13,7 @@ export class RibbonCeremony {
     this.bowEl = bowEl;
     this.cutLineCanvas = cutLineCanvas;
     this.hintEl = hintEl;
+    this.onSwipeStart = onSwipeStart;
     this.onCutRelease = onCutRelease;
     this.onComplete = onComplete;
 
@@ -45,7 +46,16 @@ export class RibbonCeremony {
     const zone = this.ribbonZone;
     if (!zone) return;
 
+    zone.addEventListener(
+      "touchstart",
+      () => {
+        if (this.onSwipeStart) this.onSwipeStart();
+      },
+      { passive: true }
+    );
+
     zone.addEventListener("pointerdown", (e) => {
+      if (this.onSwipeStart) this.onSwipeStart();
       if (this.isCut) return;
       this.isSwiping = true;
       try {
@@ -86,7 +96,7 @@ export class RibbonCeremony {
       }
 
       // Cut ONLY when user has genuinely swiped across the ribbon & past the center knot
-      if (crossedCenter && span >= Math.max(105, rect.width * 0.38)) {
+      if (crossedCenter && span >= Math.max(85, rect.width * 0.34)) {
         this._executeCut(x, y);
       }
     });
