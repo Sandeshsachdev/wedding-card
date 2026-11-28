@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <!-- Obsidian & Burgundy Atmospheric Gradients -->
+    <radialGradient id="skyGlow" cx="50%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#3c0816" />
+      <stop offset="48%" stop-color="#17050b" />
+      <stop offset="100%" stop-color="#060305" />
+    </radialGradient>
+    <radialGradient id="chandelierGlow" cx="50%" cy="22%" r="42%">
+      <stop offset="0%" stop-color="#fff4c8" stop-opacity="0.72" />
+      <stop offset="35%" stop-color="#d4af37" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#d4af37" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="candleAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffefb3" stop-opacity="0.95" />
+      <stop offset="40%" stop-color="#e7a83b" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#d4af37" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff2bd" />
+      <stop offset="35%" stop-color="#e5c158" />
+      <stop offset="70%" stop-color="#b88823" />
+      <stop offset="100%" stop-color="#7c570e" />
+    </linearGradient>
+    <linearGradient id="goldVertical" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff3c4" />
+      <stop offset="50%" stop-color="#d4af37" />
+      <stop offset="100%" stop-color="#6e4b0a" />
+    </linearGradient>
+    <linearGradient id="pillarShade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#080406" />
+      <stop offset="35%" stop-color="#1e1419" />
+      <stop offset="55%" stop-color="#2c1d23" />
+      <stop offset="100%" stop-color="#060304" />
+    </linearGradient>
+    <linearGradient id="velvetCloth" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7c102b" />
+      <stop offset="45%" stop-color="#4e0719" />
+      <stop offset="100%" stop-color="#1d0209" />
+    </linearGradient>
+    <linearGradient id="marbleFloor" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#14080c" />
+      <stop offset="100%" stop-color="#050204" />
+    </linearGradient>
+    <radialGradient id="roseGrad" cx="38%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#b9274c" />
+      <stop offset="55%" stop-color="#6d0a23" />
+      <stop offset="100%" stop-color="#2b030d" />
+    </radialGradient>
+  </defs>
+
+  <!-- Night Palace Sky Backdrop -->
+  <rect width="800" height="600" fill="url(#skyGlow)" />
+
+  <!-- Subtle Starry Sky -->
+  <g fill="#fff0b8" opacity="0.72">
+    <circle cx="290" cy="145" r="1.4" />
+    <circle cx="335" cy="105" r="1" />
+    <circle cx="468" cy="112" r="1.3" />
+    <circle cx="515" cy="155" r="1.1" />
+    <circle cx="262" cy="215" r="1.2" />
+    <circle cx="540" cy="222" r="1.4" />
+    <circle cx="365" cy="185" r="0.9" />
+    <circle cx="440" cy="195" r="1" />
+    <!-- 4-point star glints -->
+    <path d="M312 162 L314 169 L321 171 L314 173 L312 180 L310 173 L303 171 L310 169 Z" />
+    <path d="M492 174 L494 180 L500 182 L494 184 L492 190 L490 184 L484 182 L490 180 Z" />
+  </g>
+
+  <!-- Crescent Moon -->
+  <g transform="translate(505 110)" opacity="0.88">
+    <circle cx="0" cy="0" r="17" fill="#fff2bd" />
+    <circle cx="7" cy="-4" r="15" fill="#21060e" />
+  </g>
+
+  <!-- Distant Mughal Palace Courtyard Silhouettes -->
+  <path d="M160 445 L160 365 L195 365 L195 330 Q220 295 245 330 L245 365 L320 365 L320 310 Q400 250 480 310 L480 365 L555 365 L555 330 Q580 295 605 330 L605 365 L640 365 L640 445 Z" fill="#0d0407" stroke="#d4af37" stroke-opacity="0.18" stroke-width="1" />
+
+  <!-- Ambient Chandelier Halo -->
+  <ellipse cx="400" cy="145" rx="230" ry="165" fill="url(#chandelierGlow)" />
+
+  <!-- Reflective Marble Banquet Floor -->
+  <rect x="0" y="440" width="800" height="160" fill="url(#marbleFloor)" />
+  <line x1="0" y1="440" x2="800" y2="440" stroke="#d4af37" stroke-opacity="0.32" stroke-width="1.5" />
+
+  <!-- Floor Candle Reflections -->
+  <ellipse cx="400" cy="540" rx="240" ry="38" fill="#d4af37" opacity="0.09" />
+  <ellipse cx="400" cy="515" rx="160" ry="22" fill="#851330" opacity="0.22" />
+
+  <!-- Left & Right Ornate Mughal Pillars -->
+  <g>
+    <!-- Left Pillar -->
+    <rect x="92" y="120" width="44" height="330" fill="url(#pillarShade)" stroke="url(#goldVertical)" stroke-width="1.5" />
+    <rect x="82" y="438" width="64" height="22" rx="3" fill="#17090e" stroke="url(#goldFoil)" stroke-width="1.5" />
+    <rect x="84" y="106" width="60" height="20" rx="3" fill="#17090e" stroke="url(#goldFoil)" stroke-width="1.5" />
+    <line x1="104" y1="130" x2="104" y2="434" stroke="#d4af37" stroke-opacity="0.28" stroke-width="1" />
+    <line x1="124" y1="130" x2="124" y2="434" stroke="#d4af37" stroke-opacity="0.28" stroke-width="1" />
+
+    <!-- Right Pillar -->
+    <rect x="664" y="120" width="44" height="330" fill="url(#pillarShade)" stroke="url(#goldVertical)" stroke-width="1.5" />
+    <rect x="654" y="438" width="64" height="22" rx="3" fill="#17090e" stroke="url(#goldFoil)" stroke-width="1.5" />
+    <rect x="656" y="106" width="60" height="20" rx="3" fill="#17090e" stroke="url(#goldFoil)" stroke-width="1.5" />
+    <line x1="676" y1="130" x2="676" y2="434" stroke="#d4af37" stroke-opacity="0.28" stroke-width="1" />
+    <line x1="696" y1="130" x2="696" y2="434" stroke="#d4af37" stroke-opacity="0.28" stroke-width="1" />
+  </g>
+
+  <!-- Grand Cusped Mughal Arch Frame -->
+  <path
+    d="M114 126 C114 78 160 55 215 62 C245 34 300 32 335 45 C365 20 386 12 400 8 C414 12 435 20 465 45 C500 32 555 34 585 62 C640 55 686 78 686 126"
+    fill="none"
+    stroke="url(#goldFoil)"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+  <path
+    d="M132 132 C132 90 170 72 220 78 C248 52 298 50 332 62 C360 38 386 28 400 24 C414 28 440 38 468 62 C502 50 552 52 580 78 C630 72 668 90 668 132"
+    fill="none"
+    stroke="#fff0b8"
+    stroke-opacity="0.45"
+    stroke-width="1.5"
+  />
+
+  <!-- Hanging Brass Moroccan Lanterns Left & Right -->
+  <g stroke="url(#goldFoil)" fill="#1d090f">
+    <line x1="196" y1="74" x2="196" y2="178" stroke-width="1.2" />
+    <circle cx="196" cy="202" r="26" fill="url(#candleAura)" stroke="none" />
+    <path d="M182 184 L196 172 L210 184 L208 214 L196 226 L184 214 Z" stroke-width="1.5" />
+    <ellipse cx="196" cy="200" rx="5" ry="9" fill="#fff2bd" stroke="none" />
+
+    <line x1="604" y1="74" x2="604" y2="178" stroke-width="1.2" />
+    <circle cx="604" cy="202" r="26" fill="url(#candleAura)" stroke="none" />
+    <path d="M590 184 L604 172 L618 184 L616 214 L604 226 L592 214 Z" stroke-width="1.5" />
+    <ellipse cx="604" cy="200" rx="5" ry="9" fill="#fff2bd" stroke="none" />
+  </g>
+
+  <!-- Central Grand Crystal & Gold Chandelier -->
+  <g transform="translate(400 18)">
+    <line x1="0" y1="0" x2="0" y2="54" stroke="url(#goldFoil)" stroke-width="2.5" />
+    <!-- Top crown -->
+    <path d="M-24 54 Q0 42 24 54 L14 68 L-14 68 Z" fill="url(#goldFoil)" />
+    <!-- Upper Tier -->
+    <path d="M-76 92 Q0 112 76 92" fill="none" stroke="url(#goldFoil)" stroke-width="2.4" />
+    <path d="M-58 94 C-45 124 -20 132 0 138 C20 132 45 124 58 94" fill="none" stroke="#fff0b8" stroke-opacity="0.55" stroke-width="1.1" stroke-dasharray="2 3" />
+    <!-- Lower Tier -->
+    <path d="M-46 126 Q0 142 46 126" fill="none" stroke="url(#goldFoil)" stroke-width="2" />
+    <!-- Finial Crystal Drop -->
+    <path d="M0 138 L8 158 L0 174 L-8 158 Z" fill="#fff4c8" stroke="#d4af37" stroke-width="1" />
+    <!-- Chandelier Candles -->
+    <g fill="#fff3c4">
+      <circle cx="-72" cy="84" r="5" /><circle cx="-38" cy="91" r="5" />
+      <circle cx="0" cy="95" r="6" /><circle cx="38" cy="91" r="5" /><circle cx="72" cy="84" r="5" />
+      <circle cx="-42" cy="120" r="4.2" /><circle cx="0" cy="126" r="5" /><circle cx="42" cy="120" r="4.2" />
+    </g>
+    <!-- Crystal strands -->
+    <g stroke="#fff5d0" stroke-opacity="0.7" stroke-width="0.9">
+      <line x1="-18" y1="68" x2="-66" y2="92" />
+      <line x1="18" y1="68" x2="66" y2="92" />
+      <line x1="0" y1="68" x2="0" y2="136" />
+    </g>
+  </g>
+
+  <!-- Opulent Walima Banquet Table -->
+  <g transform="translate(400 398)">
+    <!-- Velvet Tablecloth Base -->
+    <path d="M-245 -22 L245 -22 L272 95 C220 114 140 98 85 110 C25 120 -25 120 -85 110 C-140 98 -220 114 -272 95 Z" fill="url(#velvetCloth)" stroke="url(#goldFoil)" stroke-width="2" />
+    <!-- Gold Table Runner -->
+    <path d="M-190 -22 L190 -22 L205 64 Q0 82 -205 64 Z" fill="#17040a" stroke="url(#goldFoil)" stroke-width="1.4" opacity="0.9" />
+    <!-- Scalloped Gold Lace Trim -->
+    <path d="M-248 4 Q-200 22 -150 4 Q-100 22 -50 4 Q0 22 50 4 Q100 22 150 4 Q200 22 248 4" fill="none" stroke="url(#goldFoil)" stroke-width="1.6" />
+
+    <!-- Gleaming Gold Dinnerware & Crystal Goblets -->
+    <g>
+      <!-- Left place setting -->
+      <ellipse cx="-148" cy="-18" rx="34" ry="8" fill="url(#goldFoil)" stroke="#4c0617" stroke-width="1" />
+      <ellipse cx="-148" cy="-19" rx="22" ry="5" fill="#18050b" stroke="#fff0b8" stroke-width="0.7" />
+      <path d="M-108 -18 L-108 -34 C-115 -38 -116 -48 -113 -54 L-103 -54 C-100 -48 -101 -38 -108 -34" fill="rgba(255,245,210,0.22)" stroke="#fff0b8" stroke-width="1" />
+      <line x1="-114" y1="-18" x2="-102" y2="-18" stroke="#d4af37" stroke-width="1.5" />
+
+      <!-- Right place setting -->
+      <ellipse cx="148" cy="-18" rx="34" ry="8" fill="url(#goldFoil)" stroke="#4c0617" stroke-width="1" />
+      <ellipse cx="148" cy="-19" rx="22" ry="5" fill="#18050b" stroke="#fff0b8" stroke-width="0.7" />
+      <path d="M108 -18 L108 -34 C101 -38 100 -48 103 -54 L113 -54 C116 -48 115 -38 108 -34" fill="rgba(255,245,210,0.22)" stroke="#fff0b8" stroke-width="1" />
+      <line x1="102" y1="-18" x2="114" y2="-18" stroke="#d4af37" stroke-width="1.5" />
+    </g>
+
+    <!-- Towering Gold 5-Branch Center Candelabra -->
+    <g transform="translate(0 -20)">
+      <ellipse cx="0" cy="0" rx="20" ry="5" fill="url(#goldFoil)" />
+      <rect x="-3" y="-82" width="6" height="82" fill="url(#goldVertical)" />
+      <!-- Curved Arms -->
+      <path d="M-54 -66 C-54 -40 -6 -38 0 -46 C6 -38 54 -40 54 -66" fill="none" stroke="url(#goldFoil)" stroke-width="2.6" />
+      <path d="M-28 -74 C-28 -55 -4 -52 0 -58 C4 -52 28 -55 28 -74" fill="none" stroke="url(#goldFoil)" stroke-width="2.2" />
+      <!-- Candles + Glows -->
+      <g>
+        <circle cx="-54" cy="-86" r="18" fill="url(#candleAura)" />
+        <circle cx="-28" cy="-94" r="18" fill="url(#candleAura)" />
+        <circle cx="0" cy="-106" r="24" fill="url(#candleAura)" />
+        <circle cx="28" cy="-94" r="18" fill="url(#candleAura)" />
+        <circle cx="54" cy="-86" r="18" fill="url(#candleAura)" />
+
+        <rect x="-56" y="-82" width="4" height="16" fill="#fff7df" />
+        <rect x="-30" y="-90" width="4" height="16" fill="#fff7df" />
+        <rect x="-2.5" y="-101" width="5" height="20" fill="#fff7df" />
+        <rect x="26" y="-90" width="4" height="16" fill="#fff7df" />
+        <rect x="52" y="-82" width="4" height="16" fill="#fff7df" />
+
+        <path d="M-54 -93 Q-51 -86 -54 -82 Q-57 -86 -54 -93 Z" fill="#fff2b3" />
+        <path d="M-28 -101 Q-25 -94 -28 -90 Q-31 -94 -28 -101 Z" fill="#fff2b3" />
+        <path d="M0 -114 Q4 -105 0 -101 Q-4 -105 0 -114 Z" fill="#fff6c7" />
+        <path d="M28 -101 Q31 -94 28 -90 Q25 -94 28 -101 Z" fill="#fff2b3" />
+        <path d="M54 -93 Q57 -86 54 -82 Q51 -86 54 -93 Z" fill="#fff2b3" />
+      </g>
+    </g>
+
+    <!-- Lush Burgundy Rose & Gold Foliage Centerpiece -->
+    <g transform="translate(0 -18)">
+      <!-- Gold leaves -->
+      <ellipse cx="-58" cy="-4" rx="18" ry="6" transform="rotate(-18 -58 -4)" fill="#b88823" opacity="0.85" />
+      <ellipse cx="58" cy="-4" rx="18" ry="6" transform="rotate(18 58 -4)" fill="#b88823" opacity="0.85" />
+      <ellipse cx="-38" cy="-12" rx="14" ry="5" transform="rotate(-32 -38 -12)" fill="#d4af37" opacity="0.8" />
+      <ellipse cx="38" cy="-12" rx="14" ry="5" transform="rotate(32 38 -12)" fill="#d4af37" opacity="0.8" />
+      <!-- Layered Roses -->
+      <circle cx="-40" cy="-2" r="11" fill="url(#roseGrad)" stroke="#d4af37" stroke-opacity="0.4" stroke-width="0.7" />
+      <circle cx="40" cy="-2" r="11" fill="url(#roseGrad)" stroke="#d4af37" stroke-opacity="0.4" stroke-width="0.7" />
+      <circle cx="-21" cy="-8" r="13" fill="url(#roseGrad)" stroke="#f3d878" stroke-opacity="0.35" stroke-width="0.8" />
+      <circle cx="21" cy="-8" r="13" fill="url(#roseGrad)" stroke="#f3d878" stroke-opacity="0.35" stroke-width="0.8" />
+      <circle cx="0" cy="-12" r="15" fill="url(#roseGrad)" stroke="#fff0b8" stroke-opacity="0.45" stroke-width="0.9" />
+      <circle cx="0" cy="-12" r="7" fill="#a21c3e" />
+    </g>
+  </g>
+
+  <!-- Corner Burgundy Rose & Gold Leaf Accents on Pillars -->
+  <g>
+    <circle cx="114" cy="422" r="12" fill="url(#roseGrad)" />
+    <circle cx="130" cy="432" r="9" fill="url(#roseGrad)" />
+    <circle cx="98" cy="434" r="9" fill="url(#roseGrad)" />
+    <circle cx="686" cy="422" r="12" fill="url(#roseGrad)" />
+    <circle cx="670" cy="432" r="9" fill="url(#roseGrad)" />
+    <circle cx="702" cy="434" r="9" fill="url(#roseGrad)" />
+  </g>
+
+  <!-- Soft Outer Obsidian Vignette -->
+  <rect width="800" height="600" fill="none" stroke="#060305" stroke-width="26" opacity="0.65" />
+</svg>
