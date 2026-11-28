@@ -44,9 +44,9 @@ export const WEDDING_CONFIG = {
     ],
   },
   audio: {
-    trackTitle: "Raag Yaman · Royal Shehnai & Santoor",
-    src: "./assets/audio/wedding-theme.wav",
-    defaultVolume: 0.58,
+    trackTitle: "Kudmayi · Wedding Song",
+    src: "./assets/audio/kudmayi-wedding.mp3",
+    defaultVolume: 0.85,
   },
   events: [
     {

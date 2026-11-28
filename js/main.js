@@ -61,6 +61,7 @@ class RoyalWeddingApp {
     this.typewriter = new TypewriterReveal();
     this.petals = new PetalsCanvas(document.getElementById("petals-canvas"));
     this.audio = new WeddingAudioEngine({
+      audioEl: document.getElementById("bg-music"),
       src: WEDDING_CONFIG.audio.src,
       defaultVolume: WEDDING_CONFIG.audio.defaultVolume,
       onStateChange: (playing) => this._syncMusicUI(playing),
@@ -301,15 +302,23 @@ class RoyalWeddingApp {
       ribbonRight: document.getElementById("ribbon-right"),
       bowEl: document.getElementById("ribbon-bow"),
       cutLineCanvas: document.getElementById("cut-line-canvas"),
+      onFirstTouch: () => {
+        // Silently unlock mobile audio element without playing until the ribbon is cut
+        this.audio.primeForMobile();
+      },
+      onCutRelease: () => {
+        // Fallback inside touchend/pointerup after cut finishes on mobile Safari/Chrome
+        this.audio.ensurePlayingAfterCut();
+      },
       onComplete: ({ burstX, burstY }) => {
         this.audio.playSnipSFX();
-        this.petals.startAmbient(38);
-        this.petals.burst(burstX, burstY, 64);
+        this.audio.startOnRibbonCut();
+        this.petals.startAmbient(40);
+        this.petals.burst(burstX, burstY, 44);
+        // 7-second dramatic dual-side red flower shower onto the couple as doors open
+        this.petals.startSideRedFlowerShower(7000);
 
-        // Start music immediately on user gesture
-        this.audio.startMusic();
-
-        // Sequence: ribbon separates (350ms) -> 3D palace doors swing open -> overlay fades -> Hero writing begins
+        // Sequence: ribbon separates (320ms) -> 3D palace doors swing open -> overlay fades -> Hero writing begins
         setTimeout(() => {
           this.audio.playRevealChime();
           overlay.classList.add("is-doors-open");
@@ -327,6 +336,7 @@ class RoyalWeddingApp {
     });
 
     document.getElementById("tap-cut-btn").addEventListener("click", () => {
+      this.audio.primeForMobile();
       this.ribbonCeremony._autoSwipeAndCut();
     });
   }
@@ -448,9 +458,8 @@ class RoyalWeddingApp {
     // Finale interactive buttons
     document.getElementById("shower-petals-btn").addEventListener("click", (e) => {
       const rect = this.stage.getBoundingClientRect();
-      this.petals.burst(rect.width * 0.5, rect.height * 0.45, 78);
-      this.petals.burst(rect.width * 0.25, rect.height * 0.3, 35);
-      this.petals.burst(rect.width * 0.75, rect.height * 0.3, 35);
+      this.petals.burst(rect.width * 0.5, rect.height * 0.45, 58);
+      this.petals.startSideRedFlowerShower(7000);
       this.audio.playPetalBurstSFX();
       this._showToast("May your blessings bloom forever! 🌸");
     });
@@ -475,6 +484,7 @@ class RoyalWeddingApp {
 
     document.getElementById("replay-ribbon-btn").addEventListener("click", () => {
       this.isUnlocked = false;
+      this.audio.resetForRibbon();
       this.dock.classList.add("is-hidden");
       this.stage.classList.remove("is-unlocked");
       this.jumpToCard(0);

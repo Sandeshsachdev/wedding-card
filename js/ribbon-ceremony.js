@@ -2,10 +2,10 @@
  * Interactive "Cut the Ribbon" Opening Ceremony.
  * Tracks pointer/touch swipe across the silk ribbon with golden scissors,
  * renders a live gold cut-spark trail, snips the ribbon cleanly in half,
- * swings open the 3D palace doors, and triggers music + rose petal shower.
+ * swings open the 3D palace doors, and triggers music + 7s side red flower shower.
  */
 export class RibbonCeremony {
-  constructor({ overlay, ribbonZone, scissorsEl, ribbonLeft, ribbonRight, bowEl, cutLineCanvas, onComplete }) {
+  constructor({ overlay, ribbonZone, scissorsEl, ribbonLeft, ribbonRight, bowEl, cutLineCanvas, onFirstTouch, onCutRelease, onComplete }) {
     this.overlay = overlay;
     this.ribbonZone = ribbonZone;
     this.scissorsEl = scissorsEl;
@@ -13,6 +13,8 @@ export class RibbonCeremony {
     this.ribbonRight = ribbonRight;
     this.bowEl = bowEl;
     this.cutLineCanvas = cutLineCanvas;
+    this.onFirstTouch = onFirstTouch;
+    this.onCutRelease = onCutRelease;
     this.onComplete = onComplete;
 
     this.ctx = cutLineCanvas ? cutLineCanvas.getContext("2d") : null;
@@ -46,6 +48,7 @@ export class RibbonCeremony {
     if (!zone) return;
 
     zone.addEventListener("pointerdown", (e) => {
+      if (this.onFirstTouch) this.onFirstTouch();
       if (this.isCut) return;
       this.isSwiping = true;
       zone.setPointerCapture(e.pointerId);
@@ -72,7 +75,6 @@ export class RibbonCeremony {
       this.trailPoints.push({ x, y, life: 1 });
       this._moveScissors(x, y, true);
 
-      // Update subtle tension/cut progress visual on ribbon
       const span = this.maxX - this.minX;
       const ratio = Math.min(1, span / Math.max(120, rect.width * 0.42));
       this.ribbonZone.style.setProperty("--cut-progress", ratio.toFixed(3));
@@ -81,13 +83,15 @@ export class RibbonCeremony {
         this._spawnSparks(x, y, 2);
       }
 
-      // Trigger full cut once swipe spans at least 38% across the ribbon
       if (span >= Math.max(95, rect.width * 0.38)) {
         this._executeCut(x, y);
       }
     });
 
     const endSwipe = () => {
+      if (this.isCut && this.onCutRelease) {
+        this.onCutRelease();
+      }
       if (!this.isSwiping || this.isCut) return;
       this.isSwiping = false;
       this.scissorsEl.classList.remove("is-cutting");
@@ -95,12 +99,16 @@ export class RibbonCeremony {
 
     zone.addEventListener("pointerup", endSwipe);
     zone.addEventListener("pointercancel", endSwipe);
+    zone.addEventListener("touchend", () => {
+      if (this.isCut && this.onCutRelease) {
+        this.onCutRelease();
+      }
+    }, { passive: true });
 
-    // Accessible tap fallback on scissors icon directly
     if (this.scissorsEl) {
       this.scissorsEl.addEventListener("click", (e) => {
+        if (this.onFirstTouch) this.onFirstTouch();
         if (this.isCut) return;
-        // Only treat as tap fallback if user didn't drag far
         const span = this.maxX - this.minX;
         if (!Number.isFinite(span) || span < 18) {
           e.stopPropagation();
@@ -123,6 +131,7 @@ export class RibbonCeremony {
   }
 
   _autoSwipeAndCut() {
+    if (this.onFirstTouch) this.onFirstTouch();
     if (this.isCut) return;
     const rect = this.ribbonZone.getBoundingClientRect();
     const midY = rect.height * 0.5;
@@ -172,7 +181,6 @@ export class RibbonCeremony {
       }
       this.ctx.clearRect(0, 0, this.canvasW, this.canvasH);
 
-      // Draw glowing gold slash path
       for (let i = this.trailPoints.length - 1; i >= 0; i--) {
         this.trailPoints[i].life -= 0.045;
         if (this.trailPoints[i].life <= 0) this.trailPoints.splice(i, 1);
@@ -197,7 +205,6 @@ export class RibbonCeremony {
         this.ctx.restore();
       }
 
-      // Draw sparks
       for (let i = this.sparks.length - 1; i >= 0; i--) {
         const s = this.sparks[i];
         s.x += s.vx;
@@ -234,7 +241,6 @@ export class RibbonCeremony {
     this.isSwiping = false;
     this._spawnSparks(cutX, cutY, 34);
 
-    // Coordinate relative to overlay for external burst
     const zoneRect = this.ribbonZone.getBoundingClientRect();
     const overlayRect = this.overlay.getBoundingClientRect();
     const globalX = zoneRect.left - overlayRect.left + cutX;

@@ -1,23 +1,157 @@
 /**
  * Luxury Wedding Audio & Web Audio SFX Engine.
- * Plays the looping royal wedding theme and synthesizes crisp tactile SFX
- * (scissor snip, harp reveal arpeggio, golden chime bursts) with zero external dependencies.
+ * Strictly keeps the wedding song silent until the ribbon is cut,
+ * while silently priming HTMLAudioElement on the user's first touch/swipe
+ * so mobile browsers (iOS Safari / Android Chrome) play immediately upon cut.
  */
 export class WeddingAudioEngine {
-  constructor({ src, defaultVolume = 0.58, onStateChange = () => {} }) {
+  constructor({ audioEl, src, defaultVolume = 0.85, onStateChange = () => {} }) {
     this.src = src;
     this.targetVolume = defaultVolume;
     this.onStateChange = onStateChange;
+    this.userPaused = false;
+    this.ribbonCut = false;
     this.isPlaying = false;
-    this.hasStarted = false;
+    this._primed = false;
     this.ctx = null;
 
-    this.audio = new Audio(src);
+    this.audio = audioEl || new Audio(src);
+    if (src && this.audio.getAttribute("src") !== src) {
+      this.audio.src = src;
+    }
     this.audio.loop = true;
     this.audio.preload = "auto";
-    this.audio.volume = 0;
+    this.audio.playsInline = true;
+    this.audio.muted = false;
+    try {
+      this.audio.volume = this.targetVolume;
+    } catch {
+      // volume can be read-only on iOS Safari
+    }
 
-    this.fadeRaf = null;
+    this.audio.addEventListener("play", () => {
+      if (!this.ribbonCut) {
+        // Guard against any pre-cut playback outside silent priming
+        if (!this.audio.muted) this.audio.pause();
+        return;
+      }
+      this.isPlaying = true;
+      this.onStateChange(true);
+    });
+
+    this.audio.addEventListener("pause", () => {
+      this.isPlaying = false;
+      this.onStateChange(false);
+    });
+  }
+
+  /**
+   * Silently unlock <audio> during the user's initial touch/drag on the ribbon
+   * without producing any sound before the ribbon is actually cut.
+   */
+  primeForMobile() {
+    if (this._primed || this.ribbonCut || !this.audio.paused) return;
+    this._primed = true;
+    this.audio.muted = true;
+    const p = this.audio.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        if (!this.ribbonCut) {
+          this.audio.pause();
+          try {
+            this.audio.currentTime = 0;
+          } catch {
+            // ignore seek error if metadata not ready yet
+          }
+          this.audio.muted = false;
+        }
+      }).catch(() => {
+        this.audio.muted = false;
+        this._primed = false;
+      });
+    } else {
+      if (!this.ribbonCut) {
+        this.audio.pause();
+        try {
+          this.audio.currentTime = 0;
+        } catch {
+          // ignore
+        }
+      }
+      this.audio.muted = false;
+    }
+  }
+
+  /** Called at the exact moment the ribbon finishes cutting */
+  startOnRibbonCut() {
+    this.ribbonCut = true;
+    this.userPaused = false;
+    this._playAudible();
+  }
+
+  /** Called on pointerup/touchend AFTER ribbon cut as a mobile gesture fallback */
+  ensurePlayingAfterCut() {
+    if (!this.ribbonCut || this.userPaused) return;
+    if (this.audio.paused) {
+      this._playAudible();
+    }
+  }
+
+  _playAudible() {
+    this.audio.muted = false;
+    try {
+      this.audio.volume = this.targetVolume;
+    } catch {
+      // ignore on iOS
+    }
+    const p = this.audio.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        this.isPlaying = true;
+        this.onStateChange(true);
+      }).catch(() => {
+        this.isPlaying = false;
+        this.onStateChange(false);
+      });
+    } else {
+      this.isPlaying = !this.audio.paused;
+      this.onStateChange(this.isPlaying);
+    }
+  }
+
+  pauseMusic() {
+    this.userPaused = true;
+    this.audio.pause();
+    this.isPlaying = false;
+    this.onStateChange(false);
+  }
+
+  startMusicManual() {
+    this.ribbonCut = true;
+    this.userPaused = false;
+    this._playAudible();
+  }
+
+  toggleMusic() {
+    if (this.isPlaying || !this.audio.paused) {
+      this.pauseMusic();
+    } else {
+      this.startMusicManual();
+    }
+    return this.isPlaying;
+  }
+
+  resetForRibbon() {
+    this.ribbonCut = false;
+    this.userPaused = false;
+    this.audio.pause();
+    try {
+      this.audio.currentTime = 0;
+    } catch {
+      // ignore
+    }
+    this.isPlaying = false;
+    this.onStateChange(false);
   }
 
   _ensureCtx() {
@@ -33,58 +167,6 @@ export class WeddingAudioEngine {
     return this.ctx;
   }
 
-  async startMusic() {
-    this._ensureCtx();
-    try {
-      await this.audio.play();
-      this.hasStarted = true;
-      this.isPlaying = true;
-      this._fadeVolume(this.targetVolume, 1400);
-      this.onStateChange(true);
-    } catch (err) {
-      this.isPlaying = false;
-      this.onStateChange(false);
-    }
-  }
-
-  pauseMusic() {
-    this.isPlaying = false;
-    this._fadeVolume(0, 450, () => {
-      if (!this.isPlaying) {
-        this.audio.pause();
-      }
-    });
-    this.onStateChange(false);
-  }
-
-  toggleMusic() {
-    if (this.isPlaying) {
-      this.pauseMusic();
-    } else {
-      this.startMusic();
-    }
-    return this.isPlaying;
-  }
-
-  _fadeVolume(target, durationMs, onDone) {
-    if (this.fadeRaf) cancelAnimationFrame(this.fadeRaf);
-    const startVol = this.audio.volume;
-    const startTime = performance.now();
-
-    const step = (now) => {
-      const t = Math.min(1, (now - startTime) / durationMs);
-      const eased = 1 - Math.pow(1 - t, 3);
-      this.audio.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * eased));
-      if (t < 1) {
-        this.fadeRaf = requestAnimationFrame(step);
-      } else {
-        this.fadeRaf = null;
-        if (onDone) onDone();
-      }
-    };
-    this.fadeRaf = requestAnimationFrame(step);
-  }
-
   /** Crisp metallic scissor snip + silk fiber tear */
   playSnipSFX() {
     const ctx = this._ensureCtx();
@@ -92,20 +174,18 @@ export class WeddingAudioEngine {
 
     const now = ctx.currentTime;
 
-    // Metallic blade click
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "triangle";
     osc.frequency.setValueAtTime(2400, now);
     osc.frequency.exponentialRampToValueAtTime(680, now + 0.09);
-    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.setValueAtTime(0.18, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.11);
 
-    // Silk ribbon shear burst
-    const bufSize = Math.floor(ctx.sampleRate * 0.18);
+    const bufSize = Math.floor(ctx.sampleRate * 0.16);
     const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < bufSize; i++) {
@@ -120,48 +200,33 @@ export class WeddingAudioEngine {
     filter.Q.setValueAtTime(2.5, now);
 
     const nGain = ctx.createGain();
-    nGain.gain.setValueAtTime(0.28, now);
-    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+    nGain.gain.setValueAtTime(0.22, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
 
     noise.connect(filter).connect(nGain).connect(ctx.destination);
     noise.start(now);
   }
 
-  /** Royal ascending harp arpeggio in Raag Yaman when the doors open */
+  /** Subtle royal chime shimmer when the doors swing open */
   playRevealChime() {
     const ctx = this._ensureCtx();
     if (!ctx) return;
 
-    const freqs = [261.63, 329.63, 392.0, 493.88, 587.33, 659.25, 783.99, 1046.5];
+    const freqs = [523.25, 659.25, 783.99, 1046.5];
     const now = ctx.currentTime;
 
     freqs.forEach((f, idx) => {
-      const start = now + idx * 0.065;
+      const start = now + idx * 0.075;
       const osc = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
       const gain = ctx.createGain();
-
       osc.type = "sine";
       osc.frequency.setValueAtTime(f, start);
-
-      osc2.type = "triangle";
-      osc2.frequency.setValueAtTime(f * 2, start);
-
       gain.gain.setValueAtTime(0.001, start);
-      gain.gain.linearRampToValueAtTime(0.11, start + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0008, start + 1.45);
-
-      const g2 = ctx.createGain();
-      g2.gain.setValueAtTime(0.03, start);
-      g2.gain.exponentialRampToValueAtTime(0.0005, start + 0.7);
-
+      gain.gain.linearRampToValueAtTime(0.055, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0005, start + 1.1);
       osc.connect(gain).connect(ctx.destination);
-      osc2.connect(g2).connect(ctx.destination);
-
       osc.start(start);
-      osc2.start(start);
-      osc.stop(start + 1.5);
-      osc2.stop(start + 0.75);
+      osc.stop(start + 1.15);
     });
   }
 
@@ -177,11 +242,11 @@ export class WeddingAudioEngine {
       const gain = ctx.createGain();
       osc.type = "sine";
       osc.frequency.setValueAtTime(f, t);
-      gain.gain.setValueAtTime(0.08, t);
-      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.8);
+      gain.gain.setValueAtTime(0.06, t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.75);
       osc.connect(gain).connect(ctx.destination);
       osc.start(t);
-      osc.stop(t + 0.85);
+      osc.stop(t + 0.8);
     });
   }
 }
