@@ -43,7 +43,7 @@ export class WeddingAudioEngine {
 
     this.audio.addEventListener("play", () => {
       if (!this.ribbonCut || this._activeBackend === "webaudio") {
-        this.audio.pause();
+        if (!this.audio.muted) this.audio.pause();
         return;
       }
       this._activeBackend = "htmlaudio";
@@ -112,6 +112,40 @@ export class WeddingAudioEngine {
    * Called on pointerdown/touchstart when user begins interacting with the ribbon.
    * Silently wakes the Web Audio mixer & triggers background decode — produces ZERO sound.
    */
+  /**
+   * Called inside the Step-1 Wax Seal click handler (a full iOS Safari user gesture).
+   * Silently unlocks BOTH Web Audio & <audio> so when the user subsequently swipes
+   * across the ribbon, playback starts cleanly with zero sound before the cut.
+   */
+  unlockOnEntryTap() {
+    this.unlockMixerSilently();
+    if (this._htmlPrimed || this.ribbonCut) return;
+    this._htmlPrimed = true;
+    this.audio.muted = true;
+    const p = this.audio.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        if (!this.ribbonCut) {
+          this.audio.pause();
+          try {
+            this.audio.currentTime = 0;
+          } catch {
+            // ignore
+          }
+          this.audio.muted = false;
+        }
+      }).catch(() => {
+        this.audio.muted = false;
+        this._htmlPrimed = false;
+      });
+    } else {
+      if (!this.ribbonCut) {
+        this.audio.pause();
+      }
+      this.audio.muted = false;
+    }
+  }
+
   unlockMixerSilently() {
     const ctx = this._ensureCtx();
     if (ctx) {

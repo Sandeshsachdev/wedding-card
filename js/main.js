@@ -76,11 +76,30 @@ class RoyalWeddingApp {
     this._collectCardsAndNav();
     this.typewriter.prepareContainer(this.deck);
 
+    this._initEntryVeil();
     this._initRibbonCeremony();
     this._initObservers();
     this._initCountdown();
     this._initRsvp();
     this._initControls();
+  }
+
+  _initEntryVeil() {
+    const veil = document.getElementById("entry-veil");
+    if (!veil) return;
+
+    veil.addEventListener(
+      "click",
+      () => {
+        // Full user-tap gesture on iOS Safari: silently unlock Web Audio + <audio> before ribbon screen
+        this.audio.unlockOnEntryTap();
+        veil.classList.add("is-dismissed");
+        setTimeout(() => {
+          veil.classList.add("is-gone");
+        }, 560);
+      },
+      { once: true }
+    );
   }
 
   _populateStaticContent() {
